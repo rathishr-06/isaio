@@ -8,6 +8,7 @@ const app = require("../src/app");
 const Business = require("../src/models/Business");
 const Sale = require("../src/models/Sale");
 const User = require("../src/models/User");
+const { TYPE_NAMES } = require("../src/config/businessTypes");
 const { LOGINS } = require("../scripts/demoData");
 const { refreshDemo } = require("../src/services/demoService");
 
@@ -46,14 +47,14 @@ test("a new, empty database gets the demo, and it is made again only when needed
   const today = new Date();
   const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
   assert.equal(await refreshDemo(PASSWORD, today), true);
-  assert.equal(await Business.countDocuments({ demo: true }), 1);
+  assert.equal(await Business.countDocuments({ demo: true }), TYPE_NAMES.length);
   assert.ok((await Sale.collection.countDocuments()) > 1000);
 
   assert.equal(await refreshDemo(PASSWORD, today), false);
   assert.equal(await refreshDemo("another-pass-2", today), true); // the password changed
   assert.equal(await refreshDemo("another-pass-2", tomorrow), true); // the day changed
   assert.equal(await refreshDemo(PASSWORD, today), true);
-  assert.equal(await Business.countDocuments(), 1);
+  assert.equal(await Business.countDocuments(), TYPE_NAMES.length);
   assert.equal(await User.countDocuments(), LOGINS.length);
 });
 

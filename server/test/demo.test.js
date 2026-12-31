@@ -2,7 +2,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const mongoose = require("mongoose");
-const { createDemo, LOGINS } = require("../scripts/demoData");
+const { TYPE_NAMES } = require("../src/config/businessTypes");
+const { createAllDemos, createDemo, LOGINS } = require("../scripts/demoData");
 const Business = require("../src/models/Business");
 const Membership = require("../src/models/Membership");
 const User = require("../src/models/User");
@@ -82,6 +83,32 @@ test("every planner feature has something to show", async () => {
   const types = new Set((await runAsBusiness(business._id, () => getIdeas())).map((idea) => idea.type));
   for (const type of ["order", "belowCost", "duplicate", "idle", "price", "quietDay", "pair", "promote"]) assert.ok(types.has(type), type);
   assert.ok(briefing.leaks >= 3 && briefing.yesterday.sales > 0);
+});
+
+test("one login opens a demo of every business type, and its records agree", async () => {
+  const password = "test-demo-pass-1";
+  await createAllDemos(new Date(), { password });
+  const { accounts } = await createAllDemos(new Date(), { password });
+  const demos = await Business.find({ demo: true });
+  assert.deepEqual(demos.map((demo) => demo.type).sort(), [...TYPE_NAMES].sort());
+
+  for (const account of accounts) {
+    const access = await Membership.find({ user: account._id });
+    assert.equal(access.length, TYPE_NAMES.length);
+    assert.ok(access.every((membership) => membership.role === account.role));
+    if (account.role === "customer") assert.ok(access.every((membership) => membership.customer));
+  }
+
+  for (const demo of demos) {
+    const [products, sales, movements] = await Promise.all(COLLECTIONS.slice(0, 3).map((name) => read(name, demo._id)));
+    assert.ok(sales.length > 100, demo.name);
+    assert.ok(sales.every((sale) => sale.soldAt <= new Date()));
+    for (const product of products.filter(({ type }) => type === "product")) {
+      const history = movements.filter((movement) => movement.product.equals(product._id));
+      assert.equal(history.reduce((sum, movement) => sum + movement.change, 0), product.quantity, product.name);
+      assert.ok(history.every((movement) => movement.newQuantity >= 0));
+    }
+  }
 });
 
 test("a business that isn't the demo is never overwritten", async () => {

@@ -1,5 +1,5 @@
-// Creates a separate demo business with two months of made-up sales, for showing the app.
-// Run it again to bring the dates up to today. Only the demo business is ever changed.
+// Creates a demo business for every business type, with two months of made-up sales, for showing the app.
+// Run it again to bring the dates up to today. Only demo businesses are ever changed.
 //   npm run demo-data
 require("dotenv").config();
 const fs = require("node:fs");
@@ -18,6 +18,7 @@ const Sale = require("../src/models/Sale");
 const StockMovement = require("../src/models/StockMovement");
 const Supplier = require("../src/models/Supplier");
 const User = require("../src/models/User");
+const { createOtherDemos } = require("./demoBusinesses");
 const { addMissingMemberships } = require("../src/services/membershipService");
 const { hashPassword, starterPassword } = require("../src/utils/password");
 const { recentDays, roundMoney, startOfDay } = require("../src/utils/shopTime");
@@ -72,6 +73,7 @@ const LOGINS = [
   { role: "owner", name: "Demo Owner", login: "demo.owner@example.com" },
   { role: "manager", name: "Arun", login: "demo.manager@example.com" },
   { role: "staff", name: "Kavitha", login: "demo.staff@example.com" },
+  { role: "customer", name: "Lakshmi", login: "demo.customer@example.com" },
 ];
 
 // The same numbers every time, so a demo can be rehearsed.
@@ -299,7 +301,7 @@ async function createDemo(now = new Date(), { keepLogins = false, password: chos
 
   const oldOwner = await User.findOne({ login: LOGINS[0].login });
   const owned = oldOwner && (await Membership.find({ user: oldOwner._id, role: "owner" }).lean());
-  const found = oldOwner && (await Business.findOne({ _id: { $in: owned.map(({ business }) => business) }, demo: true }));
+  const found = oldOwner && (await Business.findOne({ _id: { $in: owned.map(({ business }) => business) }, demo: true }).sort({ _id: 1 })); // the oldest is the supermarket
   if (oldOwner && !found?.demo) throw new Error(`${LOGINS[0].login} belongs to a business that isn't the demo, so nothing was changed`);
   const business = found || new Business();
   business.set({ name: "Annai Stores (Demo)", type: "Supermarket", demo: true });
@@ -339,9 +341,11 @@ async function createDemo(now = new Date(), { keepLogins = false, password: chos
       await Model.collection.insertMany(documents, { session });
     }
     const employeeFor = (account) => records.employees.find((employee) => employee.name === account.name)?._id || null;
+    // The customer login belongs to the first person in the list.
+    const customerFor = (account) => (account.role === "customer" ? records.customers[0]._id : null);
     if (keep) {
       for (const account of accounts) {
-        await Membership.updateOne({ user: account._id, ...mine }, { employee: employeeFor(account) }, { session });
+        await Membership.updateOne({ user: account._id, ...mine }, { employee: employeeFor(account), customer: customerFor(account) }, { session });
       }
       return;
     }
@@ -350,23 +354,33 @@ async function createDemo(now = new Date(), { keepLogins = false, password: chos
     await User.deleteMany({ _id: { $in: users.map(({ _id }) => _id) } }, { session });
     await User.create(accounts.map(({ _id, name, login, passwordHash }) => ({ _id, name, login, passwordHash })), { session, ordered: true });
     await Membership.create(
-      accounts.map((account) => ({ user: account._id, ...mine, role: account.role, employee: employeeFor(account) })),
+      accounts.map((account) => ({ user: account._id, ...mine, role: account.role, employee: employeeFor(account), customer: customerFor(account) })),
       { session, ordered: true },
     );
   });
   return { business, accounts, records, keptLogins: keep };
 }
 
+// The supermarket, and then one business for each other type
+async function createAllDemos(now = new Date(), options = {}) {
+  const demo = await createDemo(now, options);
+  const others = await createOtherDemos({ accounts: demo.accounts, first: demo.business, now, prepare, seededRandom });
+  return { ...demo, count: others + 1 };
+}
+
 async function main() {
   await mongoose.connect(process.env.MONGODB_URI);
-  const { business, accounts, records, keptLogins } = await createDemo(new Date(), { keepLogins: fs.existsSync(LOGINS_FILE) });
-  console.log(`${business.name} is ready: ${records.sales.length} sales, ${records.products.length} items, ${records.expenses.length} expenses.`);
+  const { accounts, count, keptLogins } = await createAllDemos(new Date(), {
+    keepLogins: fs.existsSync(LOGINS_FILE),
+    password: starterPassword(), // one password for every demo login
+  });
+  console.log(`${count} demo businesses are ready.`);
   if (keptLogins) return console.log("The logins are the same as before, in server/demo-logins.txt");
 
   const lines = accounts.map(({ role, login, password }) => `${role.padEnd(8)} ${login.padEnd(26)} ${password}`);
   fs.writeFileSync(
     LOGINS_FILE,
-    `Logins for ${business.name}. The figures in it are made up.\nDelete this file and run "npm run demo-data" to get new passwords.\n\n${lines.join("\n")}\n`,
+    `Logins for the demo businesses. Each one opens all of them. The figures are made up.\nDelete this file and run "npm run demo-data" to get new passwords.\n\n${lines.join("\n")}\n`,
   );
   console.log("The logins are in server/demo-logins.txt");
 }
@@ -380,4 +394,4 @@ if (require.main === module) {
     .finally(() => mongoose.disconnect());
 }
 
-module.exports = { createDemo, LOGINS };
+module.exports = { createDemo, createAllDemos, LOGINS };

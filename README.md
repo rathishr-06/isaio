@@ -94,13 +94,14 @@ One free Render web service runs the website and the API together. The database 
    `MONGODB_URI`. Paste the connection string there and nowhere else.
 3. **Allow Render in Atlas:** in the Render service, open Connect, then Outbound, and copy the IP ranges. Add them in
    Atlas under Network Access. Then deploy again.
-4. **Demo logins:** `demo.owner@example.com`, `demo.manager@example.com` and `demo.staff@example.com`. Their password
-   is `DEMO_PASSWORD` in the service's Environment page.
+4. **Demo logins:** `demo.owner@example.com`, `demo.manager@example.com`, `demo.staff@example.com` and
+   `demo.customer@example.com`. Each one opens a demo of all eight business types. Their
+   password is `DEMO_PASSWORD` in the service's Environment page.
 
 Good to know:
 
 - A free service sleeps after 15 minutes without visitors. The next visit takes about a minute.
-- The demo business is made again on the first start of each day, so changes made in it are replaced.
+- The demo businesses are made again on the first start of each day, so changes made in them are replaced.
 - Ollama needs more memory than the free plan has. Without it, topics are found from the words in the question and ideas
   come without an explanation. The figures are the same.
 
