@@ -1,17 +1,53 @@
 # isAIO
 
+**One Platform. Every Business. Smarter Decisions.**
+
 A business management app for small shops, gyms, clinics and restaurants in India. It records sales, stock, expenses,
 customers and staff, shows the real profit, and answers questions about the business in plain English.
+
+**[Open the live app](https://isaio.onrender.com)** | **[Project report (Word)](docs/isAIO_Professional_Project_Report.docx)** | **[Run it yourself](#run-it-on-your-computer)**
+
+The live app runs on a free server that sleeps when nobody uses it, so the first visit can take about a minute.
+
+![Choosing a business in isAIO](docs/images/choose.png)
+
+## The idea
+
+Different businesses need different screens, but they should not need different software. In isAIO the owner picks a
+business type, and the menu, the main figures and the panels change to suit it. The login, the records and the AI layer
+are shared.
+
+| Supermarket | Clinic |
+|---|---|
+| ![Supermarket dashboard](docs/images/dash-supermarket.png) | ![Clinic dashboard](docs/images/dash-clinic.png) |
+| **Gym** | **Restaurant** |
+| ![Gym dashboard](docs/images/dash-gym.png) | ![Restaurant dashboard](docs/images/dash-restaurant.png) |
+
+There are eight types: retail shop, supermarket, grocery store, pharmacy, clinic, gym, restaurant and other businesses.
+All screenshots show made-up demo data.
 
 ## What it does
 
 - **Billing and stock:** a sale reduces stock in the same step. Cancelling it brings the stock back.
 - **Profit:** revenue, cost of items sold and expenses, for any period.
-- **Different kinds of business:** membership plans for gyms, appointments for clinics, table orders for restaurants.
-- **Planner:** stock forecast, risks, a daily briefing and a what-if calculator.
-- **AI Business Brain:** understands the question and explains ideas. MongoDB calculates every figure, never the AI.
-- **Action Center:** the app suggests, the owner approves, and only then does anything change.
+- **Work of each business:** membership plans for gyms, appointments for clinics, table orders for restaurants.
+- **People:** customers, employees, suppliers and purchase orders.
+- **Reports:** sales, profit, expenses and purchases by date, with download and print.
 - **Four roles:** owner, manager, staff and customer. Each sees only what they need.
+
+### Help with decisions
+
+- **AI Business Brain:** understands the question and explains ideas. MongoDB calculates every figure, never the AI.
+- **Daily briefing and risk radar:** what happened yesterday and what needs attention today.
+- **Expense leak detector:** points to payments that look repeated or higher than usual.
+- **What-if simulator:** shows the effect of a new price, more sales or lower expenses on profit.
+- **Action Center:** the app suggests, the owner or manager approves, and only then does anything change.
+
+![Action Center with recommendations waiting for a decision](docs/images/actions.png)
+
+How a recommendation becomes a change:
+
+![Approval steps from analysis to audit log](docs/images/action.png)
 
 ## Built with
 
@@ -22,11 +58,7 @@ customers and staff, shows the real profit, and answers questions about the busi
 | Database | MongoDB with Mongoose. Transactions need a replica set |
 | AI | Ollama on your own computer: `nomic-embed-text` and `qwen2.5:3b` |
 
-```
-Browser (React)  ->  Express API  ->  MongoDB
-                          |
-                          +-------->  Ollama (optional)
-```
+![System architecture](docs/images/arch.png)
 
 ## Folders
 
@@ -35,6 +67,7 @@ Browser (React)  ->  Express API  ->  MongoDB
 - `server/src/services`: the business rules
 - `server/src/models`: the database records
 - `server/test`: automatic tests
+- `docs`: the project report and the pictures on this page
 
 `server/README.md` explains each module in more detail.
 
@@ -42,9 +75,11 @@ Browser (React)  ->  Express API  ->  MongoDB
 
 You need Node.js 24 and MongoDB running as a replica set. MongoDB Atlas is already one.
 
-1. Install the packages:
+1. Download the project and install the packages:
 
    ```powershell
+   git clone https://github.com/rathishr-06/isaio.git
+   cd isaio
    npm run setup
    ```
 
@@ -116,3 +151,17 @@ Good to know:
 
 - The assistant understands English only and can still misread some questions.
 - No GST invoices, part payments or bill printing yet.
+- The free live site runs without the AI models, so it finds the topic from the words in the question.
+
+## Planned next
+
+These are not built yet. The app shows them as "Planned".
+
+- Batches and expiry dates for pharmacies and supermarkets
+- Doctor schedules for clinics
+- Attendance for gyms
+- A kitchen screen for restaurants
+
+## Author
+
+Made by [Ratheesh](https://github.com/rathishr-06).
