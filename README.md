@@ -135,8 +135,9 @@ One free Render web service runs the website and the API together. The database 
 
 Good to know:
 
-- A free service sleeps after 15 minutes without visitors. The next visit takes about a minute.
-- The demo businesses are made again on the first start of each day, so changes made in them are replaced.
+- A free service sleeps after 15 minutes without visitors, so the server opens its own health check every
+  10 minutes. After a restart, the first visit can still take a few minutes.
+- The demo businesses are made again once a day, so changes made in them are replaced.
 - Ollama needs more memory than the free plan has. Without it, topics are found from the words in the question and ideas
   come without an explanation. The figures are the same.
 

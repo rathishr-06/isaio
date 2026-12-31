@@ -11,6 +11,26 @@ const PORT = process.env.PORT || 5000;
 // the server, and it adds HTTPS.
 const HOST = process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1";
 
+// Render's free server sleeps after 15 minutes without a visitor, so the live site visits itself.
+// Render sets RENDER_EXTERNAL_URL. On this computer it is empty and nothing happens.
+const LIVE_URL = process.env.RENDER_EXTERNAL_URL;
+const TEN_MINUTES = 10 * 60 * 1000;
+
+function updateDemo() {
+  // Only does something when DEMO_PASSWORD is set
+  refreshDemo(process.env.DEMO_PASSWORD).catch((err) => console.error("The demo was not updated:", err.message));
+}
+
+async function stayAwake() {
+  try {
+    const response = await fetch(`${LIVE_URL}/api/health`, { signal: AbortSignal.timeout(60000) });
+    if (!response.ok) console.error("The visit to stay awake got status", response.status);
+  } catch (error) {
+    console.error("The visit to stay awake failed:", error.message);
+  }
+  updateDemo(); // a server that never sleeps still needs a new demo each day
+}
+
 // Express calls this once the server has started, or with an error if it could not start.
 function handleListen(error) {
   if (error) {
@@ -25,8 +45,8 @@ function handleListen(error) {
   console.log(`isAIO server running on port ${PORT}`);
   // Gets the assistant ready before the first question.
   prepare().catch((err) => console.error("AI is not ready:", err.message));
-  // Only does something when DEMO_PASSWORD is set
-  refreshDemo(process.env.DEMO_PASSWORD).catch((err) => console.error("The demo was not updated:", err.message));
+  updateDemo();
+  if (LIVE_URL) setInterval(stayAwake, TEN_MINUTES);
 }
 
 // Start Server
