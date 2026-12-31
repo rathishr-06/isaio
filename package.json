@@ -1,0 +1,15 @@
+{
+  "name": "isaio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Business management app for small businesses in India",
+  "scripts": {
+    "setup": "npm ci --prefix server && npm ci --prefix client --include=dev",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

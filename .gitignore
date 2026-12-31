@@ -1,0 +1,13 @@
+node_modules/
+dist/
+backups/
+
+# Passwords and other private settings
+.env
+.env.*
+!.env.example
+demo-logins.txt
+
+*.log
+.vscode/
+.DS_Store

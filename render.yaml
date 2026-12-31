@@ -1,0 +1,17 @@
+# Tells Render how to build and run the app. The steps are in README.md.
+services:
+  - type: web
+    name: isaio
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm run setup && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # Render asks for it. Never write it here.
+      - key: DEMO_PASSWORD
+        generateValue: true # the password of the three demo logins

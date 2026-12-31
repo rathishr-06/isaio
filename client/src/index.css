@@ -1,0 +1,60 @@
+:root {
+  --ink: #17203a;
+  --muted: #5d6780;
+  --line: #dfe3ec;
+  --canvas: #f3f5f9;
+  --surface: #ffffff;
+  --navy: #131c35;
+  --brand: #3949ab;
+  --brand-dark: #2c3a8f;
+  --brand-tint: #e9ecfa;
+  --good: #17683f;
+  --good-tint: #e3f3ea;
+  --warn: #8a4b00;
+  --warn-tint: #fdf0d9;
+  --bad: #a8242a;
+  --bad-tint: #fbe6e6;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
