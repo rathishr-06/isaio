@@ -7,7 +7,19 @@ customers and staff, shows the real profit, and answers questions about the busi
 
 **[Open the live app](https://isaio.onrender.com)** | **[Project report (Word)](docs/isAIO_Professional_Project_Report.docx)** | **[Run it yourself](#run-it-on-your-computer)**
 
-The live app runs on a free server that sleeps when nobody uses it, so the first visit can take about a minute.
+## Try the demo
+
+Open https://isaio.onrender.com and sign in with any of these. The password is the same for all four: `sandal-cloud-sandal-401`
+
+| Login | What you see |
+|---|---|
+| `demo.owner@example.com` | Everything, including profit, reports and approvals |
+| `demo.manager@example.com` | The daily work of running the business |
+| `demo.staff@example.com` | Billing and the other screens staff need |
+| `demo.customer@example.com` | Their own bills, plans and appointments |
+
+Then choose one of the eight demo businesses. All the data is made up and is made again every day, so please don't
+enter real details. If the page shows an error, the free server is restarting. Try again in a few minutes.
 
 ![Choosing a business in isAIO](docs/images/choose.png)
 
@@ -129,9 +141,8 @@ One free Render web service runs the website and the API together. The database 
    `MONGODB_URI`. Paste the connection string there and nowhere else.
 3. **Allow Render in Atlas:** in the Render service, open Connect, then Outbound, and copy the IP ranges. Add them in
    Atlas under Network Access. Then deploy again.
-4. **Demo logins:** `demo.owner@example.com`, `demo.manager@example.com`, `demo.staff@example.com` and
-   `demo.customer@example.com`. Each one opens a demo of all eight business types. Their
-   password is `DEMO_PASSWORD` in the service's Environment page.
+4. **Demo logins:** set `DEMO_PASSWORD` in the service's Environment page. The four logins are under
+   [Try the demo](#try-the-demo). Use a password you don't use anywhere else.
 
 Good to know:
 
